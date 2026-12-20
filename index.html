@@ -133,7 +133,6 @@ p.frase i{color:#fbbf24;font-style:normal}
     function iniciar() {
         if (preso) return;
         preso = true;
-        dica.style.display = 'none';
         tocar();
         telaCheia();
         // Se a fonte principal travar ou demorar, cai no mp3 embutido
@@ -154,20 +153,32 @@ p.frase i{color:#fbbf24;font-style:normal}
     ['click', 'touchstart', 'pointerdown'].forEach(ev =>
         window.addEventListener(ev, () => { iniciar(); tocar(); }, { passive: true }));
     music.addEventListener('canplay', tocar);
+    const fontes = [...document.querySelectorAll('#bgMusic source')].map(s => s.src);
+    let fonteIdx = 0;
     function irAoFallback() {
-        const f = document.querySelector('source[data-fallback]');
-        if (f && music.src !== f.src) { music.src = f.src; music.load(); }
+        if (fonteIdx < fontes.length - 1) {
+            fonteIdx++;
+            if (music.src !== fontes[fonteIdx]) { music.src = fontes[fonteIdx]; music.load(); }
+        }
         tocar();
     }
+    document.querySelectorAll('#bgMusic source').forEach(s => s.addEventListener('error', irAoFallback));
     music.addEventListener('error', irAoFallback);
+    music.addEventListener('stalled', () => { music.load(); tocar(); });
     // Tenta autoplay logo de cara (funciona no desktop)
     music.play().catch(() => {});
 
     // A música nunca para: se pausar, volta a tocar sozinha
-    setInterval(() => { if (music.paused) tocar(); }, 700);
+    let pausas = 0;
+    setInterval(() => {
+        if (music.paused) {
+            tocar();
+            if (preso && ++pausas >= 4) dica.style.display = 'block';
+        } else pausas = 0;
+    }, 700);
 
     // Selo de "música tocando" 🎵
-    music.addEventListener('playing', () => som.classList.add('on'));
+    music.addEventListener('playing', () => { som.classList.add('on'); dica.style.display = 'none'; });
     music.addEventListener('pause', () => som.classList.remove('on'));
 
     // Bloqueios de saída
