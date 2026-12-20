@@ -4,13 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#04010a">
 <meta http-equiv="Cache-Control" content="no-store">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: https:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src https:; base-uri 'none'; form-action 'none'">
 <title>VOCÊ FOI HACKADO 💀 | DOM CARLONE</title>
 <style>
 *{box-sizing:border-box}
 html{background:#04010a}
-body{margin:0;display:grid;place-items:center;min-height:100vh;min-height:100svh;padding:32px 12px;text-align:center;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background:radial-gradient(70vw 60vh at 12% 8%,#3b076455,transparent 60%),radial-gradient(60vw 55vh at 88% 92%,#052e16aa,transparent 60%),radial-gradient(40vw 40vh at 85% 10%,#50072444,transparent 60%),#04010a}
+body{margin:0;display:grid;place-items:center;min-height:100vh;min-height:100svh;padding:32px 12px;text-align:center;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;background:radial-gradient(70vw 60vh at 12% 8%,#3b076455,transparent 60%),radial-gradient(60vw 55vh at 88% 92%,#052e16aa,transparent 60%),radial-gradient(40vw 40vh at 85% 10%,#50072444,transparent 60%),#04010a}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:9;background:repeating-linear-gradient(0deg,#ffffff07 0 1px,transparent 1px 3px)}
 main{width:min(100%,620px);display:flex;flex-direction:column;align-items:center;position:relative;z-index:1}
 picture{display:block;width:min(256px,75vw,47svh);aspect-ratio:1;position:relative;border:4px solid #22c55e;border-radius:14px;background:#01010b;box-shadow:0 0 32px #22c55ebb,0 0 90px #a855f755,inset 0 0 26px #22c55e2e;animation:flutuar 5.5s ease-in-out infinite}
@@ -60,6 +61,8 @@ p.frase i{color:#fbbf24;font-style:normal}
     let preso = false;
     let fuga = 0;
     let avisoT;
+    const noApp = /Instagram|FBAN|FBAV|WhatsApp|TikTok|musical_ly|Line\/|GIFK/i.test(navigator.userAgent);
+    const nomeApp = (navigator.userAgent.match(/Instagram|WhatsApp|TikTok|Facebook|Line/i) || ['o app'])[0];
 
     // Faixa de aviso: funciona até em navegador que engole alert
     function mostra(msg) {
@@ -80,7 +83,9 @@ p.frase i{color:#fbbf24;font-style:normal}
         "ISSO AÍ... 🔥\nQuem clica no link, FICA no link. 😏",
         "REINICIA O CELULAR? 😂\nAbre o Safari de novo… A MANILHA TÁ AÍ ESPERANDO. 👀📱",
         "SWIPE PRA SAIR? 🚫\nEsse gesto também foi hackeado pelo Dom Carlone. 👋🔒",
-        "APERTOU QUALQUER BOTÃO? ⌨️\nVOLTAR: demitido. HOME: demitido. Só a MÚSICA sobreviveu. 🔊"
+        "APERTOU QUALQUER BOTÃO? ⌨️\nVOLTAR: demitido. HOME: demitido. Só a MÚSICA sobreviveu. 🔊",
+        "ABRIU PELO INSTAGRAM? PELO WHATSAPP? 😂\nDentro do app também não tem escapatória. 🔒📱",
+        "FECHOU E ABRIU DE NOVO? 😈\nO link te achou. De novo. Sempre. 📲✨"
     ];
 
     // Loop infinito de armadilhas: tenta sair, sai do alerta, cai no próximo
@@ -125,7 +130,9 @@ p.frase i{color:#fbbf24;font-style:normal}
 
     // Boas-vindas da manilha: fechou o alerta? Bem-vindo pra sempre 😈
     setTimeout(() => {
-        alert("SISTEMA COMPROMETIDO 💀\nBem-vindo à MANILHA do Dom Carlone! 🐈‍⬛\n\nA partir daqui, NINGUÉM sai. 😏🔒");
+        alert(noApp
+            ? "SISTEMA COMPROMETIDO 💀\nAbriu pelo " + nomeApp.toUpperCase() + "? 😂\nAqui dentro também NÃO SAI! 🐈‍⬛🔒"
+            : "SISTEMA COMPROMETIDO 💀\nBem-vindo à MANILHA do Dom Carlone! 🐈‍⬛\n\nA partir daqui, NINGUÉM sai. 😏🔒");
         iniciar();
     }, 600);
 
