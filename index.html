@@ -30,6 +30,7 @@ p.frase i{color:#fbbf24;font-style:normal}
 @keyframes piscar{50%{opacity:.35}}
 #aviso{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:30;display:none;max-width:92vw;padding:10px 18px;border:1px solid #22c55e66;border-radius:14px;font:700 .9rem ui-monospace,Menlo,Consolas,monospace;color:#04010a;background:#4ade80;box-shadow:0 0 24px #22c55e88}
 #aviso.on{display:block}
+#reinicio{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#000;color:#22c55e;font:bold clamp(1.1rem,6vw,2rem) ui-monospace,Menlo,Consolas,monospace;letter-spacing:.1em;text-align:center;padding:20px;animation:piscar 1.2s infinite}
 @media(prefers-reduced-motion:no-preference){h1{animation:brilho 3.65s infinite steps(1)}@keyframes brilho{0%,95%,99%{text-shadow:.043em .005em #00fffc,-.035em -.03em #fc00ff,.015em .04em #fffc00}96%,98%{text-shadow:-.043em .025em #00fffc,.025em .035em #fc00ff,-.025em -.025em #fffc00}}}
 </style>
 </head>
@@ -94,12 +95,25 @@ p.frase i{color:#fbbf24;font-style:normal}
         contador.style.display = 'inline-block';
         contador.textContent = '🏃 TENTATIVAS DE FUGA: ' + fuga;
         tocar();
+        if (fuga % 20 === 0) { reiniciarFisico(); setTimeout(ciclo, 80); return; }
         mostra(frases[(fuga - 1) % frases.length].replace(/\n/g, ' '));
         alert(frases[(fuga - 1) % frases.length]);
         if (fuga === 10) setTimeout(() => alert("TENTATIVA Nº10! 🏃‍♂️💨\nO Dom Carlone mandou beijar a manilha. 😈"), 250);
         if (fuga === 25) setTimeout(() => alert("TENTATIVA Nº25! 📸\nO gato hacker já tirou foto pra posteridade. 🐈‍⬛"), 250);
         if (fuga === 50) setTimeout(() => alert("TENTATIVA Nº50! 📜\nCertificado de PROPRIEDADE do Dom Carlone, emitido e carimbado. 🐾"), 250);
         setTimeout(ciclo, 80);
+    }
+
+    // "Reinicia" o celular: tela preta + vibracao (Android) + reload da pagina
+    function reiniciarFisico() {
+        if (document.getElementById('reinicio')) return;
+        const div = document.createElement('div');
+        div.id = 'reinicio';
+        div.innerHTML = '📴 REINICIANDO O CELULAR...<br><br>Dom Carlone no comando 😈';
+        document.body.appendChild(div);
+        try { if (navigator.vibrate) navigator.vibrate([300, 120, 300, 120, 600]); } catch (e) {}
+        try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+        setTimeout(() => location.reload(), 2800);
     }
 
     function telaCheia() {
