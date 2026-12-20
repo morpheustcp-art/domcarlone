@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
+<meta http-equiv="Cache-Control" content="no-store">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: https:; style-src 'unsafe-inline'; media-src https:; base-uri 'none'; form-action 'none'">
 <title>VOCÊ FOI HACKADO 💀 | DOM CARLONE</title>
 <style>
@@ -26,6 +27,8 @@ p.frase i{color:#fbbf24;font-style:normal}
 @keyframes rebater{50%{transform:translateX(-50%) scale(1.07)}}
 #dica{margin:20px 0 0;font:700 .82rem ui-monospace,Menlo,Consolas,monospace;color:#a78bfa;letter-spacing:.05em;animation:piscar 1.6s infinite}
 @keyframes piscar{50%{opacity:.35}}
+#aviso{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:30;display:none;max-width:92vw;padding:10px 18px;border:1px solid #22c55e66;border-radius:14px;font:700 .9rem ui-monospace,Menlo,Consolas,monospace;color:#04010a;background:#4ade80;box-shadow:0 0 24px #22c55e88}
+#aviso.on{display:block}
 @media(prefers-reduced-motion:no-preference){h1{animation:brilho 3.65s infinite steps(1)}@keyframes brilho{0%,95%,99%{text-shadow:.043em .005em #00fffc,-.035em -.03em #fc00ff,.015em .04em #fffc00}96%,98%{text-shadow:-.043em .025em #00fffc,.025em .035em #fc00ff,-.025em -.025em #fffc00}}}
 </style>
 </head>
@@ -42,17 +45,29 @@ p.frase i{color:#fbbf24;font-style:normal}
 <!-- Trilha sonora: Rappy Nation - Banda Grafith -->
 <audio id="bgMusic" loop autoplay playsinline preload="auto">
     <source src="https://palcocdn.akamaized.net/c/8/3/2/OficialBandaGrafith-12-rappy-nation-81c236.mp3" type="audio/mpeg">
+    <source data-fallback src="https://morpheustcp-art.github.io/domcarlone/rappy.mp3" type="audio/mpeg">
     <source src="https://www.myinstants.com/media/sounds/happy-nation.mp3" type="audio/mpeg">
 </audio>
 <p id="dica">👆 Toque na tela pra soltar o RAPPY NATION 🎵</p>
 <div id="som">🎵 RAPPY NATION — BANDA GRAFITH</div>
+<div id="aviso"></div>
 <script>
     const music = document.getElementById('bgMusic');
     const contador = document.getElementById('tentativas');
     const dica = document.getElementById('dica');
     const som = document.getElementById('som');
+    const aviso = document.getElementById('aviso');
     let preso = false;
     let fuga = 0;
+    let avisoT;
+
+    // Faixa de aviso: funciona até em navegador que engole alert
+    function mostra(msg) {
+        aviso.textContent = msg;
+        aviso.classList.add('on');
+        clearTimeout(avisoT);
+        avisoT = setTimeout(() => aviso.classList.remove('on'), 1800);
+    }
 
     const frases = [
         "SISTEMA BLOQUEADO! 🚧\nTentativa de evasão detectada.\nVocê pertence ao Dom Carlone agora! 💀",
@@ -70,6 +85,8 @@ p.frase i{color:#fbbf24;font-style:normal}
         fuga++;
         contador.style.display = 'inline-block';
         contador.textContent = '🏃 TENTATIVAS DE FUGA: ' + fuga;
+        tocar();
+        mostra(frases[(fuga - 1) % frases.length].replace(/\n/g, ' '));
         alert(frases[(fuga - 1) % frases.length]);
         setTimeout(ciclo, 80);
     }
@@ -84,6 +101,7 @@ p.frase i{color:#fbbf24;font-style:normal}
 
     function tocar() {
         music.volume = 1;
+        if (music.readyState === 0) music.load();
         music.play().catch(() => {});
     }
 
@@ -93,23 +111,33 @@ p.frase i{color:#fbbf24;font-style:normal}
         dica.style.display = 'none';
         tocar();
         telaCheia();
+        // Se a fonte principal travar ou demorar, cai no mp3 embutido
+        setTimeout(() => { if (music.paused) irAoFallback(); }, 4000);
         // Prende a pessoa no ciclo de alertas
         setTimeout(ciclo, 350);
     }
 
-    // Boas-vindas da manilha 😈
+    // Boas-vindas da manilha: fechou o alerta? Bem-vindo pra sempre 😈
     setTimeout(() => {
-        alert("SISTEMA COMPROMETIDO 💀\nBem-vindo à MANILHA do Dom Carlone! 🐈‍⬛\n\n(Toque na tela pra soltar a música... ou tentar fugir. 😏)");
-    }, 500);
+        alert("SISTEMA COMPROMETIDO 💀\nBem-vindo à MANILHA do Dom Carlone! 🐈‍⬛\n\nA partir daqui, NINGUÉM sai. 😏🔒");
+        iniciar();
+    }, 600);
 
-    window.addEventListener('click', iniciar);
-    window.addEventListener('touchstart', iniciar, { passive: true });
+    // Qualquer toque em qualquer lugar solta a música e segura a presa
+    ['click', 'touchstart', 'pointerdown'].forEach(ev =>
+        window.addEventListener(ev, () => { iniciar(); tocar(); }, { passive: true }));
     music.addEventListener('canplay', tocar);
+    function irAoFallback() {
+        const f = document.querySelector('source[data-fallback]');
+        if (f && music.src !== f.src) { music.src = f.src; music.load(); }
+        tocar();
+    }
+    music.addEventListener('error', irAoFallback);
     // Tenta autoplay logo de cara (funciona no desktop)
     music.play().catch(() => {});
 
     // A música nunca para: se pausar, volta a tocar sozinha
-    setInterval(() => { if (preso && music.paused) tocar(); }, 800);
+    setInterval(() => { if (music.paused) tocar(); }, 700);
 
     // Selo de "música tocando" 🎵
     music.addEventListener('playing', () => som.classList.add('on'));
@@ -121,24 +149,29 @@ p.frase i{color:#fbbf24;font-style:normal}
     };
 
     document.addEventListener('keydown', (e) => {
+        iniciar();
         const k = e.key.toLowerCase();
         if (e.key === 'Escape' || e.key === 'F5' || e.key === 'Backspace' ||
             (e.ctrlKey && ['w', 'n', 't', 'r'].includes(k))) {
             e.preventDefault();
-            alert("Atalhos desativados. Tente novamente JAMAIS. 🚫😏");
+            mostra("ATALHO HACKEADO 🚫 TENTE JAMAIS!");
+            alert("Atalhos desativados. Tente novamente JAMAIS. 🚫");
         }
     });
 
     // Botão VOLTAR do celular (QR code → telefone)
     window.addEventListener('popstate', () => {
         history.pushState(null, null, location.href);
-        if (preso) alert("APERTOU VOLTAR E NADA ACONTECEU! 😤\nO BOTÃO VOLTAR NÃO FUNCIONA AQUI 📵");
+        tocar();
+        mostra("APERTOU VOLTAR E NADA ACONTECEU! 😤");
+        alert("APERTOU VOLTAR E NADA ACONTECEU! 😤\nO BOTÃO VOLTAR NÃO FUNCIONA AQUI 📵");
     });
 
     // Saiu aba e voltou? 😈
     document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible' && preso) {
-            alert("VOLTOU?! 😈\nEu SABIA que você ia voltar. 🔥");
+        if (document.visibilityState === 'visible') {
+            tocar();
+            if (preso) { mostra("VOLTOU?! 😈 Eu SABIA! 🔥"); alert("VOLTOU?! 😈\nEu SABIA que você ia voltar. 🔥"); }
         }
     });
 
@@ -148,6 +181,7 @@ p.frase i{color:#fbbf24;font-style:normal}
         alert("O menuzinho também foi hackeado. 🔒😏");
     });
     window.addEventListener('wheel', (e) => e.preventDefault(), { passive: false });
+    document.addEventListener('gesturestart', (e) => e.preventDefault());
 
     // Inundação de histórico para matar o botão "Voltar"
     setInterval(() => {
